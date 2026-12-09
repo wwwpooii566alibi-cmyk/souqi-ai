@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوقي AI | إدارة أعمالك بذكاء</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+header{background:#111d35;color:white;padding:23px 18px;border-radius:0 0 22px 22px}
+.brand{font-size:25px;font-weight:bold;color:#55d6b0}
+header p{color:#c5cede;font-size:14px}
+.container{padding:18px;max-width:700px;margin:auto}
+.welcome{font-size:21px;font-weight:bold;margin:8px 0}
+.subtitle{color:#758096;font-size:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:15px;box-shadow:0 3px 12px #15203a0a}
+.card small{color:#758096}
+.number{font-size:23px;font-weight:bold;margin-top:12px;color:#172033}
+.green{color:#0caa80}
+.section{font-size:18px;margin:25px 0 13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#15345a;color:white}
+.secondary{background:#e4f5ef;color:#087d60}
+.panel{background:white;padding:17px;border-radius:15px;margin-top:12px}
+input{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:9px;margin:7px 0 12px;font-size:15px}
+.product{padding:12px 0;border-bottom:1px solid #edf0f4}
+.product:last-child{border:0}
+footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}
+#message{color:#087d60;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">سوقي AI ✦</div>
+  <p>منصتك الذكية لإدارة تجارتك</p>
+</header>
+
+<main class="container">
+  <div class="welcome">مرحباً بك في سوقي AI 👋</div>
+  <div class="subtitle">إدارة تجارتك أصبحت أسهل وأذكى.</div>
+
+  <div class="grid">
+    <div class="card">
+      <small>إجمالي المبيعات</small>
+      <div class="number" id="sales">0 ج.س</div>
+    </div>
+    <div class="card">
+      <small>المصروفات</small>
+      <div class="number" id="expenses">0 ج.س</div>
+    </div>
+    <div class="card">
+      <small>صافي الربح</small>
+      <div class="number green" id="profit">0 ج.س</div>
+    </div>
+    <div class="card">
+      <small>عدد المنتجات</small>
+      <div class="number" id="count">0</div>
+    </div>
+  </div>
+
+  <h3 class="section">إدارة متجرك</h3>
+  <div class="actions">
+    <button class="primary" onclick="showProducts()">📦 المنتجات</button>
+    <button class="secondary" onclick="showSales()">💰 تسجيل بيع</button>
+    <button class="secondary" onclick="showExpenses()">🧾 المصروفات</button>
+    <button class="primary" onclick="showAssistant()">🤖 المساعد الذكي</button>
+  </div>
+
+  <div class="panel" id="workspace">
+    <h3>مرحباً في لوحة التحكم</h3>
+    <p>ابدأ بإضافة منتجات متجرك وإدارة مبيعاتك من مكان واحد.</p>
+  </div>
+
+  <footer>سوقي AI © 2026 — تجارتك بذكاء</footer>
+</main>
+
+<script>
+let products=[];
+let sales=0;
+let expenses=0;
+
+function update(){
+ document.getElementById('sales').textContent=sales.toLocaleString()+' ج.س';
+ document.getElementById('expenses').textContent=expenses.toLocaleString()+' ج.س';
+ document.getElementById('profit').textContent=(sales-expenses).toLocaleString()+' ج.س';
+ document.getElementById('count').textContent=products.length;
+}
+
+function showProducts(){
+ document.getElementById('workspace').innerHTML=`
+ <h3>📦 منتجات متجرك</h3>
+ <input id="pname" placeholder="اسم المنتج">
+ <input id="pprice" type="number" placeholder="سعر المنتج">
+ <button class="primary" onclick="addProduct()">إضافة المنتج</button>
+ <div id="productList"></div>`;
+ renderProducts();
+}
+
+function addProduct(){
+ let name=document.getElementById('pname').value.trim();
+ let price=Number(document.getElementById('pprice').value);
+ if(!name||price<=0){alert('أدخل اسم المنتج وسعراً صحيحاً');return;}
+ products.push({name,price});
+ renderProducts();
+ update();
+ document.getElementById('pname').value='';
+ document.getElementById('pprice').value='';
+}
+
+function renderProducts(){
+ let list=document.getElementById('productList');
+ if(!list)return;
+ list.innerHTML=products.map(p=>`
+ <div class="product">${p.name} — ${p.price.toLocaleString()} ج.س</div>
+ `).join('')||'<p>لم تتم إضافة منتجات بعد.</p>';
+}
+
+function showSales(){
+ document.getElementById('workspace').innerHTML=`
+ <h3>💰 تسجيل عملية بيع</h3>
+ <input id="saleAmount" type="number" placeholder="قيمة البيع بالجنيه السوداني">
+ <button class="primary" onclick="addSale()">حفظ البيع</button>`;
+}
+
+function addSale(){
+ let amount=Number(document.getElementById('saleAmount').value);
+ if(amount<=0){alert('أدخل مبلغاً صحيحاً');return;}
+ sales+=amount;
+ update();
+ document.getElementById('workspace').innerHTML='<h3>تم تسجيل البيع بنجاح ✓</h3>';
+}
+
+function showExpenses(){
+ document.getElementById('workspace').innerHTML=`
+ <h3>🧾 تسجيل مصروف</h3>
+ <input id="expenseAmount" type="number" placeholder="قيمة المصروف بالجنيه السوداني">
+ <button class="primary" onclick="addExpense()">حفظ المصروف</button>`;
+}
+
+function addExpense(){
+ let amount=Number(document.getElementById('expenseAmount').value);
+ if(amount<=0){alert('أدخل مبلغاً صحيحاً');return;}
+ expenses+=amount;
+ update();
+ document.getElementById('workspace').innerHTML='<h3>تم تسجيل المصروف بنجاح ✓</h3>';
+}
+
+function showAssistant(){
+ document.getElementById('workspace').innerHTML=`
+ <h3>🤖 مساعد سوقي AI</h3>
+ <p>مرحباً! أنا مساعدك التجاري.</p>
+ <p>إجمالي المبيعات: ${sales.toLocaleString()} ج.س</p>
+ <p>المصروفات: ${expenses.toLocaleString()} ج.س</p>
+ <p>صافي الفرق: ${(sales-expenses).toLocaleString()} ج.س</p>
+ <p>هذه نسخة أولية، وسنضيف الذكاء الاصطناعي الحقيقي لاحقاً.</p>`;
+}
+update();
+</script>
+</body>
+</html>
