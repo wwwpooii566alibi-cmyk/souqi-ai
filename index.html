@@ -3,56 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سوقي AI | إدارة أعمالك بذكاء</title>
+<meta name="theme-color" content="#062b2b">
+<title>سوقي AI | منصتك الذكية لإدارة تجارتك</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
-header{background:#111d35;color:white;padding:23px 18px;border-radius:0 0 22px 22px}.brand{font-size:25px;font-weight:bold;color:#55d6b0}header p{color:#c5cede;font-size:14px}
-.container{padding:18px;max-width:700px;margin:auto}.welcome{font-size:21px;font-weight:bold;margin:8px 0}.subtitle{color:#758096;font-size:14px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:white;padding:17px;border-radius:15px;box-shadow:0 3px 12px #15203a0a}.card small{color:#758096}
-.number{font-size:23px;font-weight:bold;margin-top:12px;color:#172033}.green{color:#0caa80}.section{font-size:18px;margin:25px 0 13px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}
-.primary{background:#15345a;color:white}.secondary{background:#e4f5ef;color:#087d60}.danger{background:#fff0f0;color:#b42318}
-.panel{background:white;padding:17px;border-radius:15px;margin-top:12px}input,select{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:9px;margin:7px 0 12px;font-size:15px;background:white;color:#172033}
-.product{padding:14px 0;border-bottom:1px solid #edf0f4}.product-title{font-weight:bold;font-size:17px;margin-bottom:7px}.product-meta{color:#687386;font-size:14px;line-height:1.9}
-.product-actions{display:flex;gap:8px;align-items:center;margin-top:8px}.product-actions input{margin:0;max-width:130px}.product-actions button{white-space:nowrap}
-footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}.storage-note{font-size:12px;color:#087d60;background:#e4f5ef;padding:10px;border-radius:9px;margin-top:12px}
-.low-stock{color:#b54708;background:#fff4e5;padding:5px 8px;border-radius:7px;display:inline-block;font-size:12px;margin-top:5px}.good-stock{color:#087d60;background:#e4f5ef;padding:5px 8px;border-radius:7px;display:inline-block;font-size:12px;margin-top:5px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:390px){.form-grid{grid-template-columns:1fr}.product-actions{flex-wrap:wrap}}
+*{box-sizing:border-box}
+:root{--navy:#061e27;--navy2:#073d34;--green:#10a968;--mint:#d9f9e9;--ink:#111d35;--muted:#738096}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:var(--ink)}
+header{position:relative;overflow:hidden;color:#fff;padding:18px 22px 20px;background:radial-gradient(ellipse at 12% 0%,#087b59 0,#063c35 37%,#061c2b 78%);border-bottom:4px solid #21c981;box-shadow:0 8px 24px #062c2630}
+header:before,header:after{content:"";position:absolute;pointer-events:none;border:1px solid #16c88755;border-radius:50%;transform:rotate(-18deg)}
+header:before{width:340px;height:125px;left:-95px;top:-42px;box-shadow:0 0 35px #00bd7b30}
+header:after{width:450px;height:100px;right:-180px;bottom:-64px;box-shadow:0 0 35px #00bd7b30}
+.brand-row{position:relative;z-index:1;max-width:1000px;margin:auto;display:flex;align-items:center;gap:20px;min-height:135px}
+.brand-logo{width:150px;height:130px;display:grid;place-items:center;flex-shrink:0}
+.brand-logo svg{width:145px;height:130px;filter:drop-shadow(0 8px 7px #0007)}
+.brand-copy{border-right:3px solid #51e69b;padding-right:22px}
+.brand{font-size:clamp(32px,6vw,58px);font-weight:900;line-height:1.1;letter-spacing:-1px;color:#fff}
+.brand span{color:#4df078}
+.brand-copy p{font-size:clamp(15px,2.7vw,25px);font-weight:bold;color:#f4fff9;margin:10px 0 0}
+.menu-toggle{margin-right:auto;background:transparent;border:0;color:#4ef078;padding:10px;min-width:54px;font-size:0;box-shadow:none}
+.menu-toggle svg{width:44px;height:44px}
+.menu-panel{display:none;position:relative;z-index:3;max-width:1000px;margin:8px auto 0;padding:12px;background:#062a2a;border:1px solid #1b9e70;border-radius:16px;grid-template-columns:repeat(2,1fr);gap:8px}
+.menu-panel.open{display:grid}
+.menu-panel button{background:#0b5743;color:white}
+.container{padding:22px 18px;max-width:1000px;margin:auto}
+.welcome-box{background:#fff;border-radius:28px;padding:20px 26px;margin:6px 0 18px;box-shadow:0 10px 30px #1d34520d}
+.welcome{font-size:clamp(25px,4vw,42px);font-weight:900;margin:0 0 10px}
+.subtitle{color:#748096;font-size:clamp(16px,2.6vw,25px);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;padding:18px 22px;border-radius:28px;box-shadow:0 9px 24px #1d34520c;display:flex;align-items:center;gap:18px;min-height:132px}
+.card-icon{width:94px;height:94px;border-radius:50%;background:#c9f8df;display:grid;place-items:center;flex-shrink:0}
+.card-icon.blue{background:#d5e9ff}
+.card-icon svg{width:55px;height:55px;stroke:#07874e;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.card-icon.blue svg{stroke:#1264c7}
+.card-copy{min-width:0;flex:1}
+.card small{color:#58647a;font-size:clamp(16px,2.4vw,25px);display:block}
+.number{font-size:clamp(26px,4vw,42px);font-weight:900;margin-top:8px;color:#101a30;overflow-wrap:anywhere}
+.green{color:#07954d}
+.section{font-size:clamp(21px,3vw,30px);margin:32px 0 16px;font-weight:900}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:0;border-radius:17px;padding:18px 14px;font-size:clamp(16px,2.4vw,25px);font-weight:bold;cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#073c32,#042b2c);color:white;box-shadow:0 7px 16px #062d2630}
+.secondary{background:linear-gradient(135deg,#e0fff0,#c5f4dd);color:#087747;box-shadow:0 6px 15px #0a865018}
+.danger{background:#fff0f0;color:#b42318}
+.panel{background:#fff;padding:24px;border-radius:25px;margin-top:18px;box-shadow:0 8px 25px #1d34520b;min-height:130px}
+input,select{width:100%;padding:14px;border:1px solid #dce2ec;border-radius:12px;margin:8px 0 14px;font-size:16px;background:white;color:#172033}
+.product{padding:16px 0;border-bottom:1px solid #edf0f4}
+.product-title{font-weight:bold;font-size:19px;margin-bottom:7px}
+.product-meta{color:#687386;font-size:15px;line-height:1.9}
+.product-actions{display:flex;gap:8px;align-items:center;margin-top:8px}
+.product-actions input{margin:0;max-width:150px}
+.product-actions button{white-space:nowrap;font-size:15px;padding:12px}
+footer{text-align:center;color:#8b94a5;padding:28px 16px;font-size:14px}
+.storage-note{font-size:14px;color:#087d60;background:#e4f5ef;padding:13px;border-radius:13px;margin-top:14px;line-height:1.7}
+.low-stock{color:#b54708;background:#fff4e5;padding:6px 10px;border-radius:8px;display:inline-block;font-size:13px;margin-top:6px}
+.good-stock{color:#087d60;background:#e4f5ef;padding:6px 10px;border-radius:8px;display:inline-block;font-size:13px;margin-top:6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.report-toolbar button{flex:1;min-width:100px;font-size:15px;padding:13px}
+.report-card{background:#f7faf9;border:1px solid #e4eee9;padding:16px;border-radius:16px;margin:10px 0}
+.report-line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #e8eeeb}
+.report-line:last-child{border:0}
+.report-value{font-weight:bold}
+.report-positive{color:#07835f}
+.report-muted{color:#748094;font-size:13px;line-height:1.7}
+.report-bar{height:10px;background:#e5eee9;border-radius:20px;overflow:hidden;margin-top:7px}
+.report-bar span{display:block;height:100%;background:linear-gradient(90deg,#0c8c66,#56d99d);border-radius:20px}
+@media(max-width:600px){
+ header{padding:12px 12px 15px}
+ .brand-row{gap:10px;min-height:112px}
+ .brand-logo{width:92px;height:100px}
+ .brand-logo svg{width:96px;height:95px}
+ .brand-copy{padding-right:12px}
+ .menu-toggle{padding:4px;min-width:42px}
+ .menu-toggle svg{width:34px;height:34px}
+ .container{padding:14px 12px}
+ .welcome-box{padding:18px;border-radius:22px}
+ .grid{gap:10px}
+ .card{padding:14px 12px;border-radius:22px;gap:10px;min-height:105px}
+ .card-icon{width:58px;height:58px}
+ .card-icon svg{width:36px;height:36px}
+ .actions{gap:10px}
+ button{padding:15px 9px;border-radius:15px}
+ .panel{padding:18px;border-radius:20px}
+ .product-actions{flex-wrap:wrap}
+}
+@media(max-width:380px){
+ .brand-logo{width:72px}
+ .brand{font-size:29px}
+ .brand-copy p{font-size:13px}
+ .card{gap:7px;padding:12px 8px}
+ .card-icon{width:48px;height:48px}
+ .card-icon svg{width:30px;height:30px}
+ .number{font-size:23px}
+}
 </style>
 </head>
 <body>
-<header><div class="brand">سوقي AI ✦</div><p>منصتك الذكية لإدارة تجارتك</p></header>
+
+<header>
+ <div class="brand-row">
+  <div class="brand-logo" aria-label="شعار سوقي AI">
+   <svg viewBox="0 0 160 140" role="img" aria-hidden="true">
+    <ellipse cx="79" cy="104" rx="67" ry="15" fill="none" stroke="#f8fff9" stroke-width="7" transform="rotate(-18 79 104)"/>
+    <path d="M42 43h73l-9 77H49z" fill="#19bd72" stroke="#087c4b" stroke-width="3"/>
+    <path d="M58 45V28a21 21 0 0 1 42 0v19" fill="none" stroke="#8df6a8" stroke-width="9" stroke-linecap="round"/>
+    <path d="M64 45V29a15 15 0 0 1 30 0v15" fill="none" stroke="#073c32" stroke-width="4" stroke-linecap="round"/>
+    <path d="M65 99V82m17 17V69m17 30V56" stroke="#eafff0" stroke-width="7" stroke-linecap="round"/>
+    <path d="M98 38l19-20 18 20h-12v23h-13V38z" fill="#f5fff7"/>
+   </svg>
+  </div>
+  <div class="brand-copy"><div class="brand">سوقي <span>AI</span></div><p>منصتك الذكية لإدارة تجارتك</p></div>
+  <button class="menu-toggle" aria-label="فتح القائمة" onclick="toggleMenu()">
+   <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 12h34M7 24h34M7 36h34" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+  </button>
+ </div>
+ <nav class="menu-panel" id="menuPanel">
+  <button onclick="showProducts();toggleMenu()">📦 المنتجات والمخزون</button>
+  <button onclick="showSales();toggleMenu()">💰 تسجيل بيع</button>
+  <button onclick="showExpenses();toggleMenu()">🧾 المصروفات</button>
+  <button onclick="showReports();toggleMenu()">📊 التقارير المالية</button>
+  <button onclick="showAssistant();toggleMenu()">🤖 المساعد الذكي</button>
+ </nav>
+</header>
+
+
 <main class="container">
-<div class="welcome">مرحباً بك في سوقي AI 👋</div><div class="subtitle">إدارة تجارتك أصبحت أسهل وأذكى.</div>
-<div class="grid">
-<div class="card"><small>إجمالي المبيعات</small><div class="number" id="sales">0 ج.س</div></div>
-<div class="card"><small>المصروفات</small><div class="number" id="expenses">0 ج.س</div></div>
-<div class="card"><small>صافي الربح</small><div class="number green" id="profit">0 ج.س</div></div>
-<div class="card"><small>عدد المنتجات</small><div class="number" id="count">0</div></div>
-</div>
-<h3 class="section">إدارة متجرك</h3>
-<div class="actions">
-<button class="primary" onclick="showProducts()">📦 المنتجات والمخزون</button>
-<button class="secondary" onclick="showSales()">💰 تسجيل بيع</button>
-<button class="secondary" onclick="showExpenses()">🧾 المصروفات</button>
-<button class="primary" onclick="showAssistant()">🤖 المساعد الذكي</button>
-</div>
-<div class="panel" id="workspace"><h3>مرحباً في لوحة التحكم</h3><p>أضف منتجاتك وتابع الكميات والمبيعات والأرباح من مكان واحد.</p><div class="storage-note">🔒 يتم حفظ بياناتك تلقائياً على هذا الجهاز والمتصفح.</div></div>
-<footer>سوقي AI © 2026 — تجارتك بذكاء</footer>
+ <section class="welcome-box">
+  <div class="welcome">مرحباً بك في سوقي AI 👋</div>
+  <div class="subtitle">إدارة تجارتك أصبحت أسهل وأذكى.</div>
+ </section>
+ <div class="grid">
+  <div class="card">
+   <div class="card-icon"><svg viewBox="0 0 64 64"><path d="M9 25h46v25H9zM7 18h50M15 12h34M13 32h38M19 39h3m10 0h3m10 0h3M20 50V57m24-7v7"/></svg></div>
+   <div class="card-copy"><small>إجمالي المبيعات</small><div class="number" id="sales">0 ج.س</div></div>
+  </div>
+  <div class="card">
+   <div class="card-icon"><svg viewBox="0 0 64 64"><ellipse cx="23" cy="17" rx="13" ry="6"/><path d="M10 17v8c0 4 6 7 13 7s13-3 13-7v-8M10 29v8c0 4 6 7 13 7s13-3 13-7v-8M10 41v7c0 4 6 7 13 7s13-3 13-7v-7M39 22h15v30H39zM42 16h9"/></svg></div>
+   <div class="card-copy"><small>المصروفات</small><div class="number" id="expenses">0 ج.س</div></div>
+  </div>
+  <div class="card">
+   <div class="card-icon blue"><svg viewBox="0 0 64 64"><path d="M32 6 55 18 32 31 9 18 32 6zM9 18v28l23 13 23-13V18M32 31v28"/></svg></div>
+   <div class="card-copy"><small>عدد المنتجات</small><div class="number" id="count">0</div></div>
+  </div>
+  <div class="card">
+   <div class="card-icon"><svg viewBox="0 0 64 64"><path d="M8 54h48M13 49V39h8v10m7 0V30h8v19m7 0V20h8v29M12 27 27 17l10 5 16-14M43 8h10v10"/></svg></div>
+   <div class="card-copy"><small>صافي الربح</small><div class="number green" id="profit">0 ج.س</div></div>
+  </div>
+ </div>
+ <h3 class="section">📊 إدارة متجرك</h3>
+ <div class="actions">
+  <button class="primary" onclick="showProducts()">📦 المنتجات والمخزون</button>
+  <button class="secondary" onclick="showSales()">💰 تسجيل بيع</button>
+  <button class="primary" onclick="showAssistant()">🤖 المساعد الذكي</button>
+  <button class="secondary" onclick="showExpenses()">🧾 المصروفات</button>
+  <button class="secondary" onclick="showReports()">📊 التقارير المالية</button>
+ </div>
+ <div class="panel" id="workspace">
+  <h3>مرحباً في لوحة التحكم</h3>
+  <p>أضف منتجاتك وتابع الكميات والمبيعات والأرباح من مكان واحد.</p>
+  <div class="storage-note">🔒 يتم حفظ بياناتك تلقائياً على هذا الجهاز والمتصفح.</div>
+ </div>
+ <footer>سوقي AI © 2026 — تجارتك بذكاء</footer>
 </main>
+
 <script>
+function toggleMenu(){const m=document.getElementById('menuPanel');if(m)m.classList.toggle('open');}
 const STORAGE_KEY='souqi_ai_data_v1';
-let products=[],sales=0,expenses=0,costOfGoodsSold=0;
+let products=[],sales=0,expenses=0,costOfGoodsSold=0,salesLog=[],expensesLog=[];
 function loadData(){
  try{
   const saved=localStorage.getItem(STORAGE_KEY);if(!saved)return;
   const data=JSON.parse(saved);
   products=Array.isArray(data.products)?data.products.map((p,i)=>({id:String(p.id||(Date.now()+i)),name:String(p.name||'منتج'),purchasePrice:Number(p.purchasePrice??0),salePrice:Number(p.salePrice??p.price??0),quantity:Math.max(0,Number(p.quantity??0))})):[];
-  sales=Number(data.sales)||0;expenses=Number(data.expenses)||0;costOfGoodsSold=Number(data.costOfGoodsSold)||0;saveData();
+  sales=Number(data.sales)||0;expenses=Number(data.expenses)||0;costOfGoodsSold=Number(data.costOfGoodsSold)||0;
+  salesLog=Array.isArray(data.salesLog)?data.salesLog:[];expensesLog=Array.isArray(data.expensesLog)?data.expensesLog:[];saveData();
  }catch(e){console.error(e);alert('تعذر قراءة بعض البيانات المحفوظة. لم يتم حذفها من المتصفح.');}
 }
 function saveData(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify({products,sales,expenses,costOfGoodsSold,updatedAt:new Date().toISOString()}));return true;}
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({products,sales,expenses,costOfGoodsSold,salesLog,expensesLog,updatedAt:new Date().toISOString()}));return true;}
  catch(e){console.error(e);alert('تعذر حفظ البيانات على هذا الجهاز. تحقق من مساحة المتصفح وإعداداته.');return false;}
 }
 function money(v){return Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.س';}
@@ -110,7 +239,8 @@ function addSale(){
  const id=document.getElementById('saleProduct').value,q=Number(document.getElementById('saleQty').value),p=products.find(x=>x.id===id);
  if(!p||!Number.isInteger(q)||q<1){alert('اختر منتجاً وأدخل كمية صحيحة.');return;}if(q>p.quantity){alert('الكمية المطلوبة أكبر من المتوفر. الكمية المتاحة: '+p.quantity);return;}
  const revenue=p.salePrice*q,cost=p.purchasePrice*q,old=p.quantity;p.quantity-=q;sales+=revenue;costOfGoodsSold+=cost;
- if(!saveData()){p.quantity=old;sales-=revenue;costOfGoodsSold-=cost;return;}update();
+ const logEntry={id:Date.now().toString()+Math.random().toString(16).slice(2),date:new Date().toISOString(),product:p.name,quantity:q,revenue,cost};salesLog.push(logEntry);
+ if(!saveData()){p.quantity=old;sales-=revenue;costOfGoodsSold-=cost;salesLog.pop();return;}update();
  document.getElementById('workspace').innerHTML=`<h3>✓ تم تسجيل البيع بنجاح</h3><p>المنتج: ${esc(p.name)}</p><p>الكمية المباعة: ${q}</p><p>قيمة البيع: ${money(revenue)}</p><p>الكمية المتبقية: ${p.quantity}</p><div class="storage-note">تم خصم الكمية وحفظ العملية تلقائياً.</div><button class="primary" style="margin-top:12px" onclick="showSales()">تسجيل بيع آخر</button>`;
 }
 function showExpenses(){
@@ -118,8 +248,54 @@ function showExpenses(){
 }
 function addExpense(){
  const a=Number(document.getElementById('expenseAmount').value);if(!Number.isFinite(a)||a<=0){alert('أدخل مبلغاً صحيحاً أكبر من صفر.');return;}
- expenses+=a;if(!saveData()){expenses-=a;return;}update();document.getElementById('workspace').innerHTML='<h3>تم تسجيل المصروف بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
+ expenses+=a;const expenseEntry={id:Date.now().toString()+Math.random().toString(16).slice(2),date:new Date().toISOString(),amount:a};expensesLog.push(expenseEntry);if(!saveData()){expenses-=a;expensesLog.pop();return;}update();document.getElementById('workspace').innerHTML='<h3>تم تسجيل المصروف بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
 }
+
+function dateKey(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function startOfWeek(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function showReports(){
+ document.getElementById('workspace').innerHTML=`
+ <h3>📊 التقارير المالية</h3>
+ <p class="product-meta">تابع أداء تجارتك واختر الفترة التي تريد مراجعتها.</p>
+ <div class="report-toolbar">
+  <button class="secondary" onclick="renderReport('today')">اليوم</button>
+  <button class="secondary" onclick="renderReport('week')">هذا الأسبوع</button>
+  <button class="secondary" onclick="renderReport('month')">هذا الشهر</button>
+  <button class="primary" onclick="renderReport('all')">الإجمالي</button>
+ </div>
+ <div id="reportContent"></div>
+ <div class="storage-note">تُسجّل تواريخ المبيعات والمصروفات الجديدة من هذا الإصدار. العمليات القديمة محفوظة ضمن الإجمالي، لكن لا يمكن توزيعها على أيام سابقة لعدم وجود تواريخ مسجلة لها.</div>`;
+ renderReport('today');
+}
+function renderReport(period){
+ const now=new Date();let from=null,to=null,label='الإجمالي';
+ if(period==='today'){from=new Date(now);from.setHours(0,0,0,0);to=new Date(now);to.setHours(23,59,59,999);label='اليوم';}
+ if(period==='week'){from=startOfWeek(now);to=new Date(from);to.setDate(to.getDate()+7);to.setMilliseconds(-1);label='هذا الأسبوع';}
+ if(period==='month'){from=new Date(now.getFullYear(),now.getMonth(),1);to=new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59,999);label='هذا الشهر';}
+ let sl=salesLog.filter(x=>!from||(new Date(x.date)>=from&&new Date(x.date)<=to));
+ let el=expensesLog.filter(x=>!from||(new Date(x.date)>=from&&new Date(x.date)<=to));
+ let rev=period==='all'?sales:sl.reduce((s,x)=>s+Number(x.revenue||0),0);
+ let cost=period==='all'?costOfGoodsSold:sl.reduce((s,x)=>s+Number(x.cost||0),0);
+ let exp=period==='all'?expenses:el.reduce((s,x)=>s+Number(x.amount||0),0);
+ let profit=rev-cost-exp;
+ const max=Math.max(rev,cost+exp,1);
+ const salesRows=sl.slice().reverse().slice(0,12).map(x=>`<div class="report-line"><span>${esc(x.product||'بيع')} × ${Number(x.quantity||0)}<br><small class="report-muted">${new Date(x.date).toLocaleString('ar-EG')}</small></span><span class="report-value">${money(x.revenue)}</span></div>`).join('');
+ const expenseRows=el.slice().reverse().slice(0,12).map(x=>`<div class="report-line"><span>مصروف<br><small class="report-muted">${new Date(x.date).toLocaleString('ar-EG')}</small></span><span class="report-value">${money(x.amount)}</span></div>`).join('');
+ document.getElementById('reportContent').innerHTML=`
+ <div class="report-card"><strong>ملخص ${label}</strong>
+  <div class="report-line"><span>إجمالي المبيعات</span><span class="report-value">${money(rev)}</span></div>
+  <div class="report-line"><span>تكلفة البضاعة المباعة</span><span class="report-value">${money(cost)}</span></div>
+  <div class="report-line"><span>المصروفات</span><span class="report-value">${money(exp)}</span></div>
+  <div class="report-line"><strong>صافي الربح</strong><strong class="report-value report-positive">${money(profit)}</strong></div>
+ </div>
+ <div class="report-card"><strong>مؤشر المصروفات والتكلفة مقارنة بالمبيعات</strong>
+  <p class="report-muted">المبيعات</p><div class="report-bar"><span style="width:${Math.min(100,rev/max*100)}%"></span></div>
+  <p class="report-muted">التكلفة والمصروفات</p><div class="report-bar"><span style="width:${Math.min(100,(cost+exp)/max*100)}%"></span></div>
+ </div>
+ <div class="report-card"><strong>آخر المبيعات (${sl.length})</strong>${salesRows||'<p class="report-muted">لا توجد مبيعات مسجلة في هذه الفترة.</p>'}</div>
+ <div class="report-card"><strong>آخر المصروفات (${el.length})</strong>${expenseRows||'<p class="report-muted">لا توجد مصروفات مسجلة في هذه الفترة.</p>'}</div>`;
+}
+
 function showAssistant(){
  const units=products.reduce((s,p)=>s+p.quantity,0),low=products.filter(p=>p.quantity<=5);
  document.getElementById('workspace').innerHTML=`<h3>🤖 مساعد سوقي AI</h3><p>إجمالي المبيعات: ${money(sales)}</p><p>تكلفة البضاعة المباعة: ${money(costOfGoodsSold)}</p><p>المصروفات: ${money(expenses)}</p><p>صافي الربح: ${money(sales-costOfGoodsSold-expenses)}</p><p>عدد المنتجات: ${products.length}</p><p>إجمالي القطع المتوفرة: ${units}</p><p>منتجات مخزونها منخفض: ${low.length}</p>${low.length?'<p>راجع كميات هذه المنتجات: '+low.map(p=>esc(p.name)).join('، ')+'</p>':'<p>مستويات المخزون جيدة.</p>'}<div class="storage-note">هذا مساعد أولي يعرض ملخص بيانات متجرك. الذكاء الاصطناعي المتصل سنضيفه لاحقاً.</div>`;
