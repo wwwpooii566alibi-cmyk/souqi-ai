@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -22,6 +21,7 @@ header p{color:#c5cede;font-size:14px}
 .section{font-size:18px;margin:25px 0 13px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .primary{background:#15345a;color:white}
 .secondary{background:#e4f5ef;color:#087d60}
 .panel{background:white;padding:17px;border-radius:15px;margin-top:12px}
@@ -30,6 +30,7 @@ input{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:9px;margin:
 .product:last-child{border:0}
 footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}
 #message{color:#087d60;margin-top:10px;font-size:14px}
+.storage-note{font-size:12px;color:#087d60;background:#e4f5ef;padding:10px;border-radius:9px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -53,7 +54,7 @@ footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}
       <div class="number" id="expenses">0 ج.س</div>
     </div>
     <div class="card">
-      <small>صافي الربح</small>
+      <small>صافي الفرق</small>
       <div class="number green" id="profit">0 ج.س</div>
     </div>
     <div class="card">
@@ -73,91 +74,188 @@ footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}
   <div class="panel" id="workspace">
     <h3>مرحباً في لوحة التحكم</h3>
     <p>ابدأ بإضافة منتجات متجرك وإدارة مبيعاتك من مكان واحد.</p>
+    <div class="storage-note">🔒 يتم حفظ بياناتك تلقائياً على هذا الجهاز والمتصفح.</div>
   </div>
 
   <footer>سوقي AI © 2026 — تجارتك بذكاء</footer>
 </main>
 
 <script>
-let products=[];
-let sales=0;
-let expenses=0;
+const STORAGE_KEY = 'souqi_ai_data_v1';
+
+let products = [];
+let sales = 0;
+let expenses = 0;
+
+function loadData(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(!saved) return;
+    const data = JSON.parse(saved);
+    products = Array.isArray(data.products) ? data.products : [];
+    sales = Number.isFinite(Number(data.sales)) ? Number(data.sales) : 0;
+    expenses = Number.isFinite(Number(data.expenses)) ? Number(data.expenses) : 0;
+  }catch(error){
+    console.error('تعذر تحميل البيانات المحفوظة:', error);
+    products = [];
+    sales = 0;
+    expenses = 0;
+  }
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      products,
+      sales,
+      expenses,
+      updatedAt: new Date().toISOString()
+    }));
+    return true;
+  }catch(error){
+    console.error('تعذر حفظ البيانات:', error);
+    alert('تعذر حفظ البيانات على هذا الجهاز. تحقق من مساحة المتصفح وإعداداته.');
+    return false;
+  }
+}
+
+function formatMoney(value){
+  return Number(value || 0).toLocaleString('ar-EG') + ' ج.س';
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
 
 function update(){
- document.getElementById('sales').textContent=sales.toLocaleString()+' ج.س';
- document.getElementById('expenses').textContent=expenses.toLocaleString()+' ج.س';
- document.getElementById('profit').textContent=(sales-expenses).toLocaleString()+' ج.س';
- document.getElementById('count').textContent=products.length;
+  document.getElementById('sales').textContent = formatMoney(sales);
+  document.getElementById('expenses').textContent = formatMoney(expenses);
+  document.getElementById('profit').textContent = formatMoney(sales - expenses);
+  document.getElementById('count').textContent = products.length.toLocaleString('ar-EG');
 }
 
 function showProducts(){
- document.getElementById('workspace').innerHTML=`
- <h3>📦 منتجات متجرك</h3>
- <input id="pname" placeholder="اسم المنتج">
- <input id="pprice" type="number" placeholder="سعر المنتج">
- <button class="primary" onclick="addProduct()">إضافة المنتج</button>
- <div id="productList"></div>`;
- renderProducts();
+  document.getElementById('workspace').innerHTML = `
+    <h3>📦 منتجات متجرك</h3>
+    <input id="pname" placeholder="اسم المنتج" maxlength="80">
+    <input id="pprice" type="number" min="0.01" step="0.01" placeholder="سعر المنتج بالجنيه السوداني">
+    <button class="primary" onclick="addProduct()">إضافة المنتج</button>
+    <div id="productList"></div>
+    <div class="storage-note">يتم حفظ المنتجات تلقائياً على هذا الجهاز.</div>`;
+  renderProducts();
 }
 
 function addProduct(){
- let name=document.getElementById('pname').value.trim();
- let price=Number(document.getElementById('pprice').value);
- if(!name||price<=0){alert('أدخل اسم المنتج وسعراً صحيحاً');return;}
- products.push({name,price});
- renderProducts();
- update();
- document.getElementById('pname').value='';
- document.getElementById('pprice').value='';
+  const name = document.getElementById('pname').value.trim();
+  const price = Number(document.getElementById('pprice').value);
+  if(!name || !Number.isFinite(price) || price <= 0){
+    alert('أدخل اسم المنتج وسعراً صحيحاً أكبر من صفر');
+    return;
+  }
+
+  products.push({id:Date.now().toString(), name, price});
+  if(!saveData()){
+    products.pop();
+    return;
+  }
+  renderProducts();
+  update();
+  document.getElementById('pname').value = '';
+  document.getElementById('pprice').value = '';
+}
+
+function deleteProduct(id){
+  const index = products.findIndex(product => product.id === id);
+  if(index === -1) return;
+  if(!confirm('هل تريد حذف هذا المنتج؟')) return;
+  const removed = products.splice(index, 1)[0];
+  if(!saveData()){
+    products.splice(index, 0, removed);
+    return;
+  }
+  renderProducts();
+  update();
 }
 
 function renderProducts(){
- let list=document.getElementById('productList');
- if(!list)return;
- list.innerHTML=products.map(p=>`
- <div class="product">${p.name} — ${p.price.toLocaleString()} ج.س</div>
- `).join('')||'<p>لم تتم إضافة منتجات بعد.</p>';
+  const list = document.getElementById('productList');
+  if(!list) return;
+  if(products.length === 0){
+    list.innerHTML = '<p>لم تتم إضافة منتجات بعد.</p>';
+    return;
+  }
+  list.innerHTML = products.map(product => `
+    <div class="product">
+      <strong>${escapeHTML(product.name)}</strong>
+      <div>${formatMoney(product.price)}</div>
+      <button class="secondary" style="margin-top:8px" onclick="deleteProduct('${escapeHTML(product.id)}')">حذف المنتج</button>
+    </div>
+  `).join('');
 }
 
 function showSales(){
- document.getElementById('workspace').innerHTML=`
- <h3>💰 تسجيل عملية بيع</h3>
- <input id="saleAmount" type="number" placeholder="قيمة البيع بالجنيه السوداني">
- <button class="primary" onclick="addSale()">حفظ البيع</button>`;
+  document.getElementById('workspace').innerHTML = `
+    <h3>💰 تسجيل عملية بيع</h3>
+    <input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="قيمة البيع بالجنيه السوداني">
+    <button class="primary" onclick="addSale()">حفظ البيع</button>
+    <div class="storage-note">سيتم تحديث إجمالي المبيعات وحفظه تلقائياً.</div>`;
 }
 
 function addSale(){
- let amount=Number(document.getElementById('saleAmount').value);
- if(amount<=0){alert('أدخل مبلغاً صحيحاً');return;}
- sales+=amount;
- update();
- document.getElementById('workspace').innerHTML='<h3>تم تسجيل البيع بنجاح ✓</h3>';
+  const amount = Number(document.getElementById('saleAmount').value);
+  if(!Number.isFinite(amount) || amount <= 0){
+    alert('أدخل مبلغاً صحيحاً أكبر من صفر');
+    return;
+  }
+  sales += amount;
+  if(!saveData()){
+    sales -= amount;
+    return;
+  }
+  update();
+  document.getElementById('workspace').innerHTML = '<h3>تم تسجيل البيع بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
 }
 
 function showExpenses(){
- document.getElementById('workspace').innerHTML=`
- <h3>🧾 تسجيل مصروف</h3>
- <input id="expenseAmount" type="number" placeholder="قيمة المصروف بالجنيه السوداني">
- <button class="primary" onclick="addExpense()">حفظ المصروف</button>`;
+  document.getElementById('workspace').innerHTML = `
+    <h3>🧾 تسجيل مصروف</h3>
+    <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="قيمة المصروف بالجنيه السوداني">
+    <button class="primary" onclick="addExpense()">حفظ المصروف</button>
+    <div class="storage-note">سيتم تحديث إجمالي المصروفات وحفظه تلقائياً.</div>`;
 }
 
 function addExpense(){
- let amount=Number(document.getElementById('expenseAmount').value);
- if(amount<=0){alert('أدخل مبلغاً صحيحاً');return;}
- expenses+=amount;
- update();
- document.getElementById('workspace').innerHTML='<h3>تم تسجيل المصروف بنجاح ✓</h3>';
+  const amount = Number(document.getElementById('expenseAmount').value);
+  if(!Number.isFinite(amount) || amount <= 0){
+    alert('أدخل مبلغاً صحيحاً أكبر من صفر');
+    return;
+  }
+  expenses += amount;
+  if(!saveData()){
+    expenses -= amount;
+    return;
+  }
+  update();
+  document.getElementById('workspace').innerHTML = '<h3>تم تسجيل المصروف بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
 }
 
 function showAssistant(){
- document.getElementById('workspace').innerHTML=`
- <h3>🤖 مساعد سوقي AI</h3>
- <p>مرحباً! أنا مساعدك التجاري.</p>
- <p>إجمالي المبيعات: ${sales.toLocaleString()} ج.س</p>
- <p>المصروفات: ${expenses.toLocaleString()} ج.س</p>
- <p>صافي الفرق: ${(sales-expenses).toLocaleString()} ج.س</p>
- <p>هذه نسخة أولية، وسنضيف الذكاء الاصطناعي الحقيقي لاحقاً.</p>`;
+  document.getElementById('workspace').innerHTML = `
+    <h3>🤖 مساعد سوقي AI</h3>
+    <p>مرحباً! أنا مساعدك التجاري.</p>
+    <p>إجمالي المبيعات: ${formatMoney(sales)}</p>
+    <p>المصروفات: ${formatMoney(expenses)}</p>
+    <p>صافي الفرق: ${formatMoney(sales - expenses)}</p>
+    <p>هذه نسخة أولية، وسنضيف الذكاء الاصطناعي الحقيقي لاحقاً.</p>`;
 }
+
+loadData();
 update();
 </script>
 </body>
