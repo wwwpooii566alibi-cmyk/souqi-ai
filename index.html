@@ -5,258 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سوقي AI | إدارة أعمالك بذكاء</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
-header{background:#111d35;color:white;padding:23px 18px;border-radius:0 0 22px 22px}
-.brand{font-size:25px;font-weight:bold;color:#55d6b0}
-header p{color:#c5cede;font-size:14px}
-.container{padding:18px;max-width:700px;margin:auto}
-.welcome{font-size:21px;font-weight:bold;margin:8px 0}
-.subtitle{color:#758096;font-size:14px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:17px;border-radius:15px;box-shadow:0 3px 12px #15203a0a}
-.card small{color:#758096}
-.number{font-size:23px;font-weight:bold;margin-top:12px;color:#172033}
-.green{color:#0caa80}
-.section{font-size:18px;margin:25px 0 13px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-.primary{background:#15345a;color:white}
-.secondary{background:#e4f5ef;color:#087d60}
-.panel{background:white;padding:17px;border-radius:15px;margin-top:12px}
-input{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:9px;margin:7px 0 12px;font-size:15px}
-.product{padding:12px 0;border-bottom:1px solid #edf0f4}
-.product:last-child{border:0}
-footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}
-#message{color:#087d60;margin-top:10px;font-size:14px}
-.storage-note{font-size:12px;color:#087d60;background:#e4f5ef;padding:10px;border-radius:9px;margin-top:12px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+header{background:#111d35;color:white;padding:23px 18px;border-radius:0 0 22px 22px}.brand{font-size:25px;font-weight:bold;color:#55d6b0}header p{color:#c5cede;font-size:14px}
+.container{padding:18px;max-width:700px;margin:auto}.welcome{font-size:21px;font-weight:bold;margin:8px 0}.subtitle{color:#758096;font-size:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:white;padding:17px;border-radius:15px;box-shadow:0 3px 12px #15203a0a}.card small{color:#758096}
+.number{font-size:23px;font-weight:bold;margin-top:12px;color:#172033}.green{color:#0caa80}.section{font-size:18px;margin:25px 0 13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#15345a;color:white}.secondary{background:#e4f5ef;color:#087d60}.danger{background:#fff0f0;color:#b42318}
+.panel{background:white;padding:17px;border-radius:15px;margin-top:12px}input,select{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:9px;margin:7px 0 12px;font-size:15px;background:white;color:#172033}
+.product{padding:14px 0;border-bottom:1px solid #edf0f4}.product-title{font-weight:bold;font-size:17px;margin-bottom:7px}.product-meta{color:#687386;font-size:14px;line-height:1.9}
+.product-actions{display:flex;gap:8px;align-items:center;margin-top:8px}.product-actions input{margin:0;max-width:130px}.product-actions button{white-space:nowrap}
+footer{text-align:center;color:#8b94a5;padding:25px;font-size:12px}.storage-note{font-size:12px;color:#087d60;background:#e4f5ef;padding:10px;border-radius:9px;margin-top:12px}
+.low-stock{color:#b54708;background:#fff4e5;padding:5px 8px;border-radius:7px;display:inline-block;font-size:12px;margin-top:5px}.good-stock{color:#087d60;background:#e4f5ef;padding:5px 8px;border-radius:7px;display:inline-block;font-size:12px;margin-top:5px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:390px){.form-grid{grid-template-columns:1fr}.product-actions{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">سوقي AI ✦</div>
-  <p>منصتك الذكية لإدارة تجارتك</p>
-</header>
-
+<header><div class="brand">سوقي AI ✦</div><p>منصتك الذكية لإدارة تجارتك</p></header>
 <main class="container">
-  <div class="welcome">مرحباً بك في سوقي AI 👋</div>
-  <div class="subtitle">إدارة تجارتك أصبحت أسهل وأذكى.</div>
-
-  <div class="grid">
-    <div class="card">
-      <small>إجمالي المبيعات</small>
-      <div class="number" id="sales">0 ج.س</div>
-    </div>
-    <div class="card">
-      <small>المصروفات</small>
-      <div class="number" id="expenses">0 ج.س</div>
-    </div>
-    <div class="card">
-      <small>صافي الفرق</small>
-      <div class="number green" id="profit">0 ج.س</div>
-    </div>
-    <div class="card">
-      <small>عدد المنتجات</small>
-      <div class="number" id="count">0</div>
-    </div>
-  </div>
-
-  <h3 class="section">إدارة متجرك</h3>
-  <div class="actions">
-    <button class="primary" onclick="showProducts()">📦 المنتجات</button>
-    <button class="secondary" onclick="showSales()">💰 تسجيل بيع</button>
-    <button class="secondary" onclick="showExpenses()">🧾 المصروفات</button>
-    <button class="primary" onclick="showAssistant()">🤖 المساعد الذكي</button>
-  </div>
-
-  <div class="panel" id="workspace">
-    <h3>مرحباً في لوحة التحكم</h3>
-    <p>ابدأ بإضافة منتجات متجرك وإدارة مبيعاتك من مكان واحد.</p>
-    <div class="storage-note">🔒 يتم حفظ بياناتك تلقائياً على هذا الجهاز والمتصفح.</div>
-  </div>
-
-  <footer>سوقي AI © 2026 — تجارتك بذكاء</footer>
+<div class="welcome">مرحباً بك في سوقي AI 👋</div><div class="subtitle">إدارة تجارتك أصبحت أسهل وأذكى.</div>
+<div class="grid">
+<div class="card"><small>إجمالي المبيعات</small><div class="number" id="sales">0 ج.س</div></div>
+<div class="card"><small>المصروفات</small><div class="number" id="expenses">0 ج.س</div></div>
+<div class="card"><small>صافي الربح</small><div class="number green" id="profit">0 ج.س</div></div>
+<div class="card"><small>عدد المنتجات</small><div class="number" id="count">0</div></div>
+</div>
+<h3 class="section">إدارة متجرك</h3>
+<div class="actions">
+<button class="primary" onclick="showProducts()">📦 المنتجات والمخزون</button>
+<button class="secondary" onclick="showSales()">💰 تسجيل بيع</button>
+<button class="secondary" onclick="showExpenses()">🧾 المصروفات</button>
+<button class="primary" onclick="showAssistant()">🤖 المساعد الذكي</button>
+</div>
+<div class="panel" id="workspace"><h3>مرحباً في لوحة التحكم</h3><p>أضف منتجاتك وتابع الكميات والمبيعات والأرباح من مكان واحد.</p><div class="storage-note">🔒 يتم حفظ بياناتك تلقائياً على هذا الجهاز والمتصفح.</div></div>
+<footer>سوقي AI © 2026 — تجارتك بذكاء</footer>
 </main>
-
 <script>
-const STORAGE_KEY = 'souqi_ai_data_v1';
-
-let products = [];
-let sales = 0;
-let expenses = 0;
-
+const STORAGE_KEY='souqi_ai_data_v1';
+let products=[],sales=0,expenses=0,costOfGoodsSold=0;
 function loadData(){
-  try{
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if(!saved) return;
-    const data = JSON.parse(saved);
-    products = Array.isArray(data.products) ? data.products : [];
-    sales = Number.isFinite(Number(data.sales)) ? Number(data.sales) : 0;
-    expenses = Number.isFinite(Number(data.expenses)) ? Number(data.expenses) : 0;
-  }catch(error){
-    console.error('تعذر تحميل البيانات المحفوظة:', error);
-    products = [];
-    sales = 0;
-    expenses = 0;
-  }
+ try{
+  const saved=localStorage.getItem(STORAGE_KEY);if(!saved)return;
+  const data=JSON.parse(saved);
+  products=Array.isArray(data.products)?data.products.map((p,i)=>({id:String(p.id||(Date.now()+i)),name:String(p.name||'منتج'),purchasePrice:Number(p.purchasePrice??0),salePrice:Number(p.salePrice??p.price??0),quantity:Math.max(0,Number(p.quantity??0))})):[];
+  sales=Number(data.sales)||0;expenses=Number(data.expenses)||0;costOfGoodsSold=Number(data.costOfGoodsSold)||0;saveData();
+ }catch(e){console.error(e);alert('تعذر قراءة بعض البيانات المحفوظة. لم يتم حذفها من المتصفح.');}
 }
-
 function saveData(){
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      products,
-      sales,
-      expenses,
-      updatedAt: new Date().toISOString()
-    }));
-    return true;
-  }catch(error){
-    console.error('تعذر حفظ البيانات:', error);
-    alert('تعذر حفظ البيانات على هذا الجهاز. تحقق من مساحة المتصفح وإعداداته.');
-    return false;
-  }
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({products,sales,expenses,costOfGoodsSold,updatedAt:new Date().toISOString()}));return true;}
+ catch(e){console.error(e);alert('تعذر حفظ البيانات على هذا الجهاز. تحقق من مساحة المتصفح وإعداداته.');return false;}
 }
-
-function formatMoney(value){
-  return Number(value || 0).toLocaleString('ar-EG') + ' ج.س';
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  })[char]);
-}
-
+function money(v){return Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.س';}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function update(){
-  document.getElementById('sales').textContent = formatMoney(sales);
-  document.getElementById('expenses').textContent = formatMoney(expenses);
-  document.getElementById('profit').textContent = formatMoney(sales - expenses);
-  document.getElementById('count').textContent = products.length.toLocaleString('ar-EG');
+ document.getElementById('sales').textContent=money(sales);document.getElementById('expenses').textContent=money(expenses);
+ document.getElementById('profit').textContent=money(sales-costOfGoodsSold-expenses);document.getElementById('count').textContent=products.length.toLocaleString('ar-EG');
 }
-
 function showProducts(){
-  document.getElementById('workspace').innerHTML = `
-    <h3>📦 منتجات متجرك</h3>
-    <input id="pname" placeholder="اسم المنتج" maxlength="80">
-    <input id="pprice" type="number" min="0.01" step="0.01" placeholder="سعر المنتج بالجنيه السوداني">
-    <button class="primary" onclick="addProduct()">إضافة المنتج</button>
-    <div id="productList"></div>
-    <div class="storage-note">يتم حفظ المنتجات تلقائياً على هذا الجهاز.</div>`;
-  renderProducts();
+ document.getElementById('workspace').innerHTML=`
+ <h3>📦 المنتجات والمخزون</h3><p class="product-meta">أدخل بيانات المنتج لمتابعة الكمية والربح بدقة.</p>
+ <input id="pname" placeholder="اسم المنتج" maxlength="80">
+ <div class="form-grid"><div><label for="pcost">سعر الشراء</label><input id="pcost" type="number" min="0" step="0.01" placeholder="سعر الشراء"></div>
+ <div><label for="psale">سعر البيع</label><input id="psale" type="number" min="0.01" step="0.01" placeholder="سعر البيع"></div></div>
+ <label for="pqty">الكمية الموجودة في المخزن</label><input id="pqty" type="number" min="0" step="1" placeholder="مثلاً: 20">
+ <button class="primary" onclick="addProduct()">إضافة المنتج للمخزون</button><h3 class="section">قائمة المنتجات</h3><div id="productList"></div>
+ <div class="storage-note">يتم حفظ المنتجات والكميات تلقائياً على هذا الجهاز.</div>`;renderProducts();
 }
-
 function addProduct(){
-  const name = document.getElementById('pname').value.trim();
-  const price = Number(document.getElementById('pprice').value);
-  if(!name || !Number.isFinite(price) || price <= 0){
-    alert('أدخل اسم المنتج وسعراً صحيحاً أكبر من صفر');
-    return;
-  }
-
-  products.push({id:Date.now().toString(), name, price});
-  if(!saveData()){
-    products.pop();
-    return;
-  }
-  renderProducts();
-  update();
-  document.getElementById('pname').value = '';
-  document.getElementById('pprice').value = '';
+ const name=document.getElementById('pname').value.trim(),purchasePrice=Number(document.getElementById('pcost').value),salePrice=Number(document.getElementById('psale').value),quantity=Number(document.getElementById('pqty').value);
+ if(!name||!Number.isFinite(purchasePrice)||purchasePrice<0||!Number.isFinite(salePrice)||salePrice<=0||!Number.isInteger(quantity)||quantity<0){alert('أدخل اسم المنتج وسعر شراء صحيحاً وسعر بيع أكبر من صفر وكمية صحيحة.');return;}
+ const p={id:Date.now().toString()+Math.random().toString(16).slice(2),name,purchasePrice,salePrice,quantity};products.push(p);
+ if(!saveData()){products.pop();return;}renderProducts();update();['pname','pcost','psale','pqty'].forEach(id=>document.getElementById(id).value='');
 }
-
-function deleteProduct(id){
-  const index = products.findIndex(product => product.id === id);
-  if(index === -1) return;
-  if(!confirm('هل تريد حذف هذا المنتج؟')) return;
-  const removed = products.splice(index, 1)[0];
-  if(!saveData()){
-    products.splice(index, 0, removed);
-    return;
-  }
-  renderProducts();
-  update();
-}
-
 function renderProducts(){
-  const list = document.getElementById('productList');
-  if(!list) return;
-  if(products.length === 0){
-    list.innerHTML = '<p>لم تتم إضافة منتجات بعد.</p>';
-    return;
-  }
-  list.innerHTML = products.map(product => `
-    <div class="product">
-      <strong>${escapeHTML(product.name)}</strong>
-      <div>${formatMoney(product.price)}</div>
-      <button class="secondary" style="margin-top:8px" onclick="deleteProduct('${escapeHTML(product.id)}')">حذف المنتج</button>
-    </div>
-  `).join('');
+ const list=document.getElementById('productList');if(!list)return;
+ if(!products.length){list.innerHTML='<p>لا توجد منتجات في المخزون حالياً.</p>';return;}
+ list.innerHTML=products.map(p=>`<div class="product"><div class="product-title">${esc(p.name)}</div>
+ <div class="product-meta">سعر الشراء: ${money(p.purchasePrice)}<br>سعر البيع: ${money(p.salePrice)}<br>ربح القطعة المتوقع: ${money(p.salePrice-p.purchasePrice)}<br>الكمية المتوفرة: <strong>${p.quantity.toLocaleString('ar-EG')}</strong></div>
+ ${p.quantity<=5?'<span class="low-stock">⚠️ مخزون منخفض — راجع الكمية</span>':'<span class="good-stock">✓ المخزون جيد</span>'}
+ <div class="product-actions"><input id="stock-${esc(p.id)}" type="number" min="0" step="1" placeholder="كمية جديدة"><button class="secondary" onclick="updateStock('${esc(p.id)}')">تحديث الكمية</button><button class="danger" onclick="deleteProduct('${esc(p.id)}')">حذف</button></div></div>`).join('');
 }
-
+function updateStock(id){
+ const p=products.find(x=>x.id===id),field=document.getElementById('stock-'+id);if(!p||!field)return;const q=Number(field.value);
+ if(!Number.isInteger(q)||q<0){alert('أدخل كمية صحيحة تساوي صفراً أو أكثر.');return;}
+ const old=p.quantity;p.quantity=q;if(!saveData()){p.quantity=old;return;}renderProducts();update();
+}
+function deleteProduct(id){
+ const i=products.findIndex(p=>p.id===id);if(i<0||!confirm('هل تريد حذف هذا المنتج من قائمة المخزون؟'))return;
+ const old=products.splice(i,1)[0];if(!saveData()){products.splice(i,0,old);return;}renderProducts();update();
+}
 function showSales(){
-  document.getElementById('workspace').innerHTML = `
-    <h3>💰 تسجيل عملية بيع</h3>
-    <input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="قيمة البيع بالجنيه السوداني">
-    <button class="primary" onclick="addSale()">حفظ البيع</button>
-    <div class="storage-note">سيتم تحديث إجمالي المبيعات وحفظه تلقائياً.</div>`;
+ if(!products.length){document.getElementById('workspace').innerHTML='<h3>💰 تسجيل بيع</h3><p>أضف منتجاً إلى المخزون أولاً حتى تتمكن من تسجيل البيع وخصم الكمية تلقائياً.</p><button class="primary" onclick="showProducts()">إضافة منتج</button>';return;}
+ document.getElementById('workspace').innerHTML=`<h3>💰 تسجيل عملية بيع</h3><label for="saleProduct">اختر المنتج</label>
+ <select id="saleProduct" onchange="showSalePreview()">${products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — المتوفر: ${p.quantity}</option>`).join('')}</select>
+ <label for="saleQty">الكمية المباعة</label><input id="saleQty" type="number" min="1" step="1" value="1" oninput="showSalePreview()">
+ <div id="salePreview" class="storage-note"></div><button class="primary" onclick="addSale()">تأكيد البيع وخصم المخزون</button>`;showSalePreview();
 }
-
+function showSalePreview(){
+ const s=document.getElementById('saleProduct'),qf=document.getElementById('saleQty'),box=document.getElementById('salePreview');if(!s||!qf||!box)return;
+ const p=products.find(x=>x.id===s.value),q=Number(qf.value);if(!p){box.textContent='اختر منتجاً.';return;}if(!Number.isInteger(q)||q<1){box.textContent='أدخل كمية صحيحة.';return;}
+ box.textContent=`المتوفر: ${p.quantity} قطعة — إجمالي البيع: ${money(p.salePrice*q)} — ربح العملية المتوقع: ${money((p.salePrice-p.purchasePrice)*q)}`;
+}
 function addSale(){
-  const amount = Number(document.getElementById('saleAmount').value);
-  if(!Number.isFinite(amount) || amount <= 0){
-    alert('أدخل مبلغاً صحيحاً أكبر من صفر');
-    return;
-  }
-  sales += amount;
-  if(!saveData()){
-    sales -= amount;
-    return;
-  }
-  update();
-  document.getElementById('workspace').innerHTML = '<h3>تم تسجيل البيع بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
+ const id=document.getElementById('saleProduct').value,q=Number(document.getElementById('saleQty').value),p=products.find(x=>x.id===id);
+ if(!p||!Number.isInteger(q)||q<1){alert('اختر منتجاً وأدخل كمية صحيحة.');return;}if(q>p.quantity){alert('الكمية المطلوبة أكبر من المتوفر. الكمية المتاحة: '+p.quantity);return;}
+ const revenue=p.salePrice*q,cost=p.purchasePrice*q,old=p.quantity;p.quantity-=q;sales+=revenue;costOfGoodsSold+=cost;
+ if(!saveData()){p.quantity=old;sales-=revenue;costOfGoodsSold-=cost;return;}update();
+ document.getElementById('workspace').innerHTML=`<h3>✓ تم تسجيل البيع بنجاح</h3><p>المنتج: ${esc(p.name)}</p><p>الكمية المباعة: ${q}</p><p>قيمة البيع: ${money(revenue)}</p><p>الكمية المتبقية: ${p.quantity}</p><div class="storage-note">تم خصم الكمية وحفظ العملية تلقائياً.</div><button class="primary" style="margin-top:12px" onclick="showSales()">تسجيل بيع آخر</button>`;
 }
-
 function showExpenses(){
-  document.getElementById('workspace').innerHTML = `
-    <h3>🧾 تسجيل مصروف</h3>
-    <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="قيمة المصروف بالجنيه السوداني">
-    <button class="primary" onclick="addExpense()">حفظ المصروف</button>
-    <div class="storage-note">سيتم تحديث إجمالي المصروفات وحفظه تلقائياً.</div>`;
+ document.getElementById('workspace').innerHTML='<h3>🧾 تسجيل مصروف</h3><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="قيمة المصروف بالجنيه السوداني"><button class="primary" onclick="addExpense()">حفظ المصروف</button><div class="storage-note">سيتم تحديث المصروفات وصافي الربح وحفظهما تلقائياً.</div>';
 }
-
 function addExpense(){
-  const amount = Number(document.getElementById('expenseAmount').value);
-  if(!Number.isFinite(amount) || amount <= 0){
-    alert('أدخل مبلغاً صحيحاً أكبر من صفر');
-    return;
-  }
-  expenses += amount;
-  if(!saveData()){
-    expenses -= amount;
-    return;
-  }
-  update();
-  document.getElementById('workspace').innerHTML = '<h3>تم تسجيل المصروف بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
+ const a=Number(document.getElementById('expenseAmount').value);if(!Number.isFinite(a)||a<=0){alert('أدخل مبلغاً صحيحاً أكبر من صفر.');return;}
+ expenses+=a;if(!saveData()){expenses-=a;return;}update();document.getElementById('workspace').innerHTML='<h3>تم تسجيل المصروف بنجاح ✓</h3><p>تم حفظ البيانات تلقائياً.</p>';
 }
-
 function showAssistant(){
-  document.getElementById('workspace').innerHTML = `
-    <h3>🤖 مساعد سوقي AI</h3>
-    <p>مرحباً! أنا مساعدك التجاري.</p>
-    <p>إجمالي المبيعات: ${formatMoney(sales)}</p>
-    <p>المصروفات: ${formatMoney(expenses)}</p>
-    <p>صافي الفرق: ${formatMoney(sales - expenses)}</p>
-    <p>هذه نسخة أولية، وسنضيف الذكاء الاصطناعي الحقيقي لاحقاً.</p>`;
+ const units=products.reduce((s,p)=>s+p.quantity,0),low=products.filter(p=>p.quantity<=5);
+ document.getElementById('workspace').innerHTML=`<h3>🤖 مساعد سوقي AI</h3><p>إجمالي المبيعات: ${money(sales)}</p><p>تكلفة البضاعة المباعة: ${money(costOfGoodsSold)}</p><p>المصروفات: ${money(expenses)}</p><p>صافي الربح: ${money(sales-costOfGoodsSold-expenses)}</p><p>عدد المنتجات: ${products.length}</p><p>إجمالي القطع المتوفرة: ${units}</p><p>منتجات مخزونها منخفض: ${low.length}</p>${low.length?'<p>راجع كميات هذه المنتجات: '+low.map(p=>esc(p.name)).join('، ')+'</p>':'<p>مستويات المخزون جيدة.</p>'}<div class="storage-note">هذا مساعد أولي يعرض ملخص بيانات متجرك. الذكاء الاصطناعي المتصل سنضيفه لاحقاً.</div>`;
 }
-
-loadData();
-update();
+loadData();update();
 </script>
 </body>
 </html>
