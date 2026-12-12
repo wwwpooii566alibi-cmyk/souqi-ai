@@ -97,6 +97,26 @@ footer{text-align:center;color:#8b94a5;padding:28px 16px;font-size:14px}
  .card-icon svg{width:30px;height:30px}
  .number{font-size:23px}
 }
+
+.assistant-head{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.assistant-avatar{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#073c32,#12a875);display:grid;place-items:center;font-size:30px;box-shadow:0 7px 16px #073c3230}
+.assistant-head h3{margin:0 0 5px;font-size:22px}
+.assistant-head p{margin:0;color:#738096;font-size:14px}
+.assistant-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.assistant-summary>div{background:#f2faf6;border:1px solid #e0f1e8;border-radius:14px;padding:13px}
+.assistant-summary small{display:block;color:#738096;font-size:13px;margin-bottom:7px}
+.assistant-summary strong{font-size:18px;display:block}
+.assistant-section-title{font-size:18px;margin:22px 0 10px}
+.assistant-insights,.assistant-stat-list{display:grid;gap:8px}
+.assistant-insight{display:flex;gap:10px;align-items:flex-start;background:#f7faf9;border:1px solid #e8efeb;border-radius:13px;padding:12px;line-height:1.7}
+.assistant-dot{width:25px;height:25px;border-radius:50%;background:#d8f7e7;color:#087747;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.assistant-stat{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#f7faf9;border-radius:12px;font-size:14px}
+.assistant-stat strong{text-align:left}
+.assistant-negative{color:#c0392b}
+.assistant-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.assistant-actions button:last-child{grid-column:1/-1}
+@media(max-width:390px){.assistant-stat{flex-direction:column}.assistant-stat strong{text-align:right}.assistant-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -297,8 +317,42 @@ function renderReport(period){
 }
 
 function showAssistant(){
- const units=products.reduce((s,p)=>s+p.quantity,0),low=products.filter(p=>p.quantity<=5);
- document.getElementById('workspace').innerHTML=`<h3>🤖 مساعد سوقي AI</h3><p>إجمالي المبيعات: ${money(sales)}</p><p>تكلفة البضاعة المباعة: ${money(costOfGoodsSold)}</p><p>المصروفات: ${money(expenses)}</p><p>صافي الربح: ${money(sales-costOfGoodsSold-expenses)}</p><p>عدد المنتجات: ${products.length}</p><p>إجمالي القطع المتوفرة: ${units}</p><p>منتجات مخزونها منخفض: ${low.length}</p>${low.length?'<p>راجع كميات هذه المنتجات: '+low.map(p=>esc(p.name)).join('، ')+'</p>':'<p>مستويات المخزون جيدة.</p>'}<div class="storage-note">هذا مساعد أولي يعرض ملخص بيانات متجرك. الذكاء الاصطناعي المتصل سنضيفه لاحقاً.</div>`;
+ const units=products.reduce((s,p)=>s+Number(p.quantity||0),0);
+ const out=products.filter(p=>Number(p.quantity||0)===0);
+ const low=products.filter(p=>Number(p.quantity||0)>0&&Number(p.quantity||0)<=5);
+ const marginProducts=products.filter(p=>Number(p.salePrice||0)<Number(p.purchasePrice||0));
+ const profit=sales-costOfGoodsSold-expenses;
+ const recentSales=salesLog.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+ const soldByProduct={};
+ recentSales.forEach(x=>{const key=x.product||'منتج غير محدد';soldByProduct[key]=(soldByProduct[key]||0)+Number(x.quantity||0);});
+ const best=Object.entries(soldByProduct).sort((a,b)=>b[1]-a[1])[0];
+ const insights=[];
+ if(!products.length) insights.push('ابدأ بإضافة منتجاتك حتى أتمكن من تحليل المخزون.');
+ if(out.length) insights.push('لديك '+out.length+' منتج نفد مخزونه. راجعها قبل استقبال مبيعات جديدة.');
+ if(low.length) insights.push('هناك '+low.length+' منتج قريب من النفاد (5 قطع أو أقل). خطط لإعادة شرائها.');
+ if(marginProducts.length) insights.push('انتبه: سعر البيع أقل من سعر الشراء في '+marginProducts.length+' منتج. راجع التسعير.');
+ if(profit<0) insights.push('صافي الربح الحالي سالب. راجع تكلفة البضاعة والمصروفات والأسعار.');
+ else if(profit===0 && (sales>0||expenses>0||costOfGoodsSold>0)) insights.push('صافي الربح يساوي صفراً حالياً؛ راجع تكاليفك وتسعيرك.');
+ else if(profit>0) insights.push('صافي الربح موجب حالياً. واصل متابعة المصروفات وهامش الربح.');
+ if(!out.length&&!low.length&&products.length) insights.push('مستويات المخزون جيدة حالياً حسب حد التنبيه البالغ 5 قطع.');
+ if(!salesLog.length) insights.push('لا توجد سجلات مبيعات مؤرخة كافية لتحديد أكثر المنتجات مبيعاً بعد. سيبدأ التحليل مع المبيعات الجديدة.');
+ const insightHtml=insights.map((x,i)=>`<div class="assistant-insight"><span class="assistant-dot">${i+1}</span><span>${esc(x)}</span></div>`).join('');
+ const topHtml=best?`<div class="assistant-stat"><span>الأكثر مبيعاً ضمن السجلات المؤرخة</span><strong>${esc(best[0])} — ${best[1].toLocaleString('ar-EG')} قطعة</strong></div>`:'';
+ const lowHtml=[...out,...low].slice(0,8).map(p=>`<div class="assistant-stat"><span>${esc(p.name)}</span><strong>${Number(p.quantity||0).toLocaleString('ar-EG')} قطعة ${Number(p.quantity||0)===0?'— نافد':'— منخفض'}</strong></div>`).join('');
+ document.getElementById('workspace').innerHTML=`
+ <div class="assistant-head"><div class="assistant-avatar">🤖</div><div><h3>مساعد سوقي الذكي</h3><p>تحليل تلقائي لأرقام تجارتك ومخزونك</p></div></div>
+ <div class="assistant-summary">
+  <div><small>صافي الربح</small><strong class="${profit>=0?'report-positive':'assistant-negative'}">${money(profit)}</strong></div>
+  <div><small>إجمالي المبيعات</small><strong>${money(sales)}</strong></div>
+  <div><small>عدد المنتجات</small><strong>${products.length.toLocaleString('ar-EG')}</strong></div>
+  <div><small>القطع المتوفرة</small><strong>${units.toLocaleString('ar-EG')}</strong></div>
+ </div>
+ <h4 class="assistant-section-title">💡 ملاحظات وتوصيات</h4>
+ <div class="assistant-insights">${insightHtml}</div>
+ ${topHtml?`<h4 class="assistant-section-title">🏆 أداء المنتجات</h4><div class="assistant-stat-list">${topHtml}</div>`:''}
+ ${lowHtml?`<h4 class="assistant-section-title">📦 منتجات تحتاج متابعة</h4><div class="assistant-stat-list">${lowHtml}</div>`:''}
+ <div class="assistant-actions"><button class="secondary" onclick="showAssistant()">🔄 تحديث التحليل</button><button class="primary" onclick="showReports()">📊 فتح التقارير</button><button class="secondary" onclick="showProducts()">📦 إدارة المخزون</button></div>
+ <div class="storage-note">هذا التحليل يعمل محلياً اعتماداً على بيانات متجرك المحفوظة في هذا الجهاز، ولا يرسل بياناتك إلى خدمة خارجية. تحليل الأكثر مبيعاً يعتمد على سجلات البيع المؤرخة التي جُمعت من هذا الإصدار وما بعده.</div>`;
 }
 loadData();update();
 </script>
