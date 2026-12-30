@@ -114,6 +114,41 @@ const MAX_MONEY=1e12,MAX_QUANTITY=1e9,MAX_PRODUCTS=2000,MAX_LOG_ENTRIES=5000,MAX
 let loadFailed=false;
 let products=[],sales=0,expenses=0,costOfGoodsSold=0,salesLog=[],expensesLog=[];
 function toggleMenu(){document.getElementById('menuPanel').classList.toggle('open')}
+function renderSalesHistory(){
+ const w=document.getElementById('workspace');let box=document.getElementById('salesHistory');
+ if(!box){w.insertAdjacentHTML('beforeend','<div id="salesHistory"></div>');box=document.getElementById('salesHistory')}
+ const last=salesLog.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,20);
+ box.innerHTML='<h3 class="section">آخر المبيعات</h3>'+(last.length?last.map(x=>`<div class="product"><div class="product-title">${esc(x.product)}</div><div class="product-meta">الكمية: ${Number(x.quantity).toLocaleString('ar-EG')}<br>القيمة: ${money(x.revenue)}<br>${new Date(x.date).toLocaleString('ar-EG')}</div><div class="product-actions"><button class="secondary" type="button" data-action="cancel-sale" data-id="${esc(x.id)}">إلغاء البيع</button></div></div>`).join(''):'<p>لا توجد مبيعات مسجلة.</p>');
+}
+function saleProductOf(x){
+ if(x.productId)return products.find(p=>p.id===x.productId);
+ const m=products.filter(p=>p.name===x.product);return m.length===1?m[0]:undefined;
+}
+function cancelSale(id){
+ const i=salesLog.findIndex(x=>x.id===id);if(i<0)return;
+ const x=salesLog[i],p=saleProductOf(x);
+ if(!confirm('إلغاء بيع '+x.quantity+' من «'+x.product+'» بقيمة '+money(x.revenue)+'؟'+(p?' ستعود الكمية إلى المخزون.':' المنتج غير موجود، فلن تعود كمية إلى المخزون.')))return;
+ const old={sales,costOfGoodsSold,p:p&&{...p}};
+ salesLog.splice(i,1);sales=Math.max(0,sales-x.revenue);costOfGoodsSold=Math.max(0,costOfGoodsSold-x.cost);
+ if(p){p.quantity+=x.quantity;p.soldQuantity=Math.max(0,Number(p.soldQuantity||0)-x.quantity)}
+ if(!saveData()){salesLog.splice(i,0,x);sales=old.sales;costOfGoodsSold=old.costOfGoodsSold;if(p)Object.assign(p,old.p);return}
+ showSales();update();
+}
+function editProduct(id){
+ const p=products.find(x=>x.id===id),list=document.getElementById('productList');if(!p||!list)return;
+ list.innerHTML=`<div class="product"><label>اسم المنتج</label><input id="ename" maxlength="80" value="${esc(p.name)}"><label>سعر الشراء</label><input id="ecost" type="number" step=".01" value="${p.purchasePrice}"><label>سعر البيع</label><input id="esale" type="number" step=".01" value="${p.salePrice}"><label>الكمية المتوفرة</label><input id="eqty" type="number" step="1" value="${p.quantity}"><button class="primary" type="button" data-action="save-product" data-id="${esc(p.id)}">حفظ التعديل</button> <button class="secondary" type="button" data-action="cancel-edit">رجوع</button></div>`;
+}
+function saveProductEdit(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const v=k=>document.getElementById(k).value.trim();
+ const name=v('ename'),purchasePrice=Number(v('ecost')),salePrice=Number(v('esale')),quantity=Number(v('eqty'));
+ if(!name||v('ecost')===''||v('eqty')===''||!(purchasePrice>=0&&purchasePrice<=MAX_MONEY)||!(salePrice>0&&salePrice<=MAX_MONEY)||!Number.isInteger(quantity)||quantity<0||quantity>MAX_QUANTITY){alert('راجع الاسم والأسعار والكمية.');return}
+ const old={...p},linked=salesLog.filter(x=>!x.productId&&saleProductOf(x)===p);
+ linked.forEach(x=>x.productId=p.id);
+ Object.assign(p,{name,purchasePrice,salePrice,quantity});
+ if(!saveData()){Object.assign(p,old);linked.forEach(x=>x.productId='');return}
+ renderProducts();update();
+}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(v){return Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.س'}
 function saveData(){
@@ -210,7 +245,7 @@ function renderProducts(){
  const list=document.getElementById('productList');
  if(!list)return;
  if(!products.length){list.innerHTML='<p>لا توجد منتجات في المخزون حالياً.</p>';return}
- list.innerHTML=products.map(p=>`<div class="product"><div class="product-title">${esc(p.name)}</div><div class="product-meta">سعر الشراء: ${money(p.purchasePrice)}<br>سعر البيع: ${money(p.salePrice)}<br>ربح القطعة المتوقع: ${money(p.salePrice-p.purchasePrice)}<br>الكمية المتوفرة: <strong>${Number(p.quantity).toLocaleString('ar-EG')}</strong><br>إجمالي القطع المباعة: <strong class="report-positive">${Number(p.soldQuantity||0).toLocaleString('ar-EG')}</strong></div>${p.quantity<=5?'<span class="low-stock">⚠️ مخزون منخفض — راجع الكمية</span>':'<span class="good-stock">✓ المخزون جيد</span>'}<div class="product-actions"><input data-stock-id="${esc(p.id)}" type="number" min="0" max="1000000000" step="1" placeholder="كمية جديدة"><button class="secondary" type="button" data-action="update-stock" data-product-id="${esc(p.id)}">تحديث الكمية</button><button class="danger" type="button" data-action="delete-product" data-product-id="${esc(p.id)}">حذف</button></div></div>`).join('');
+ list.innerHTML=products.map(p=>`<div class="product"><div class="product-title">${esc(p.name)}</div><div class="product-meta">سعر الشراء: ${money(p.purchasePrice)}<br>سعر البيع: ${money(p.salePrice)}<br>ربح القطعة المتوقع: ${money(p.salePrice-p.purchasePrice)}<br>الكمية المتوفرة: <strong>${Number(p.quantity).toLocaleString('ar-EG')}</strong><br>إجمالي القطع المباعة: <strong class="report-positive">${Number(p.soldQuantity||0).toLocaleString('ar-EG')}</strong></div>${p.quantity<=5?'<span class="low-stock">⚠️ مخزون منخفض — راجع الكمية</span>':'<span class="good-stock">✓ المخزون جيد</span>'}<div class="product-actions"><button class="secondary" type="button" data-action="edit-product" data-id="${esc(p.id)}">✏️ تعديل</button><input data-stock-id="${esc(p.id)}" type="number" min="0" max="1000000000" step="1" placeholder="كمية جديدة"><button class="secondary" type="button" data-action="update-stock" data-product-id="${esc(p.id)}">تحديث الكمية</button><button class="danger" type="button" data-action="delete-product" data-product-id="${esc(p.id)}">حذف</button></div></div>`).join('');
  // Event delegation: product IDs are read as data, never interpolated into JavaScript.
  list.onclick=function(event){
   const button=event.target.closest('button[data-action][data-product-id]');
@@ -222,9 +257,11 @@ function renderProducts(){
 }
 function updateStock(id){const p=products.find(x=>x.id===id),list=document.getElementById('productList'),f=list&&Array.from(list.querySelectorAll('input[data-stock-id]')).find(x=>x.dataset.stockId===id);if(!p||!f)return;const q=Number(f.value);if(f.value.trim()===''||!Number.isInteger(q)||q<0||q>MAX_QUANTITY){alert('أدخل كمية صحيحة تساوي صفراً أو أكثر.');return}const old=p.quantity;p.quantity=q;if(!saveData()){p.quantity=old;return}renderProducts();update()}
 function deleteProduct(id){const i=products.findIndex(p=>p.id===id);if(i<0||!confirm('حذف المنتج من المخزون؟ ستبقى سجلات مبيعاته السابقة محفوظة.'))return;const old=products.splice(i,1)[0];if(!saveData()){products.splice(i,0,old);return}renderProducts();update()}
-function showSales(){if(!products.length){workspace.innerHTML='<h3>💰 تسجيل بيع</h3><p>أضف منتجاً إلى المخزون أولاً.</p><button class="primary" data-action="show-products">إضافة منتج</button>';return}workspace.innerHTML=`<h3>💰 تسجيل عملية بيع</h3><label>اختر المنتج</label><select id="saleProduct" data-action="sale-preview">${products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — المتوفر: ${p.quantity}</option>`).join('')}</select><label>الكمية المباعة</label><input id="saleQty" type="number" min="1" max="1000000000" step="1" placeholder="أدخل الكمية المباعة" data-action="sale-preview"><div id="salePreview" class="storage-note">أدخل الكمية لعرض ملخص البيع.</div><button class="primary" data-action="add-sale">تأكيد البيع وخصم المخزون</button>`;showSalePreview()}
+function showSales(){showSalesForm();renderSalesHistory()}
+function showSalesForm(){if(!products.length){workspace.innerHTML='<h3>💰 تسجيل بيع</h3><p>أضف منتجاً إلى المخزون أولاً.</p><button class="primary" data-action="show-products">إضافة منتج</button>';return}workspace.innerHTML=`<h3>💰 تسجيل عملية بيع</h3><label>اختر المنتج</label><select id="saleProduct" data-action="sale-preview">${products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — المتوفر: ${p.quantity}</option>`).join('')}</select><label>الكمية المباعة</label><input id="saleQty" type="number" min="1" max="1000000000" step="1" placeholder="أدخل الكمية المباعة" data-action="sale-preview"><div id="salePreview" class="storage-note">أدخل الكمية لعرض ملخص البيع.</div><button class="primary" data-action="add-sale">تأكيد البيع وخصم المخزون</button>`;showSalePreview()}
 function showSalePreview(){const s=document.getElementById('saleProduct'),f=document.getElementById('saleQty'),b=document.getElementById('salePreview');if(!s||!f||!b)return;const p=products.find(x=>x.id===s.value),q=Number(f.value);if(!p)return;if(f.value.trim()===''){b.textContent=`المتوفر: ${p.quantity} قطعة — أدخل كمية البيع.`;return}if(!Number.isInteger(q)||q<1||q>MAX_QUANTITY){b.textContent='أدخل كمية صحيحة أكبر من صفر.';return}b.textContent=`المتوفر: ${p.quantity} قطعة — إجمالي البيع: ${money(p.salePrice*q)} — ربح العملية المتوقع: ${money((p.salePrice-p.purchasePrice)*q)}`}
-function addSale(){const id=document.getElementById('saleProduct').value,f=document.getElementById('saleQty'),q=Number(f.value),p=products.find(x=>x.id===id);if(!p||f.value.trim()===''||!Number.isInteger(q)||q<1||q>MAX_QUANTITY){alert('اختر منتجاً وأدخل كمية صحيحة أكبر من صفر.');return}if(q>p.quantity){alert('الكمية المطلوبة أكبر من المتوفر. الكمية المتاحة: '+p.quantity);return}const revenue=p.salePrice*q,cost=p.purchasePrice*q,oldQ=p.quantity,oldSold=Number(p.soldQuantity||0);if(!Number.isFinite(revenue)||!Number.isFinite(cost)||revenue>MAX_MONEY||cost>MAX_MONEY||sales+revenue>MAX_MONEY||costOfGoodsSold+cost>MAX_MONEY||salesLog.length>=MAX_LOG_ENTRIES){alert('قيمة العملية تتجاوز الحد المسموح أو سجل المبيعات ممتلئ.');return}p.quantity-=q;p.soldQuantity=oldSold+q;sales+=revenue;costOfGoodsSold+=cost;const entry={id:Date.now().toString()+Math.random().toString(16).slice(2),date:new Date().toISOString(),productId:p.id,product:p.name,quantity:q,revenue,cost};salesLog.push(entry);if(!saveData()){p.quantity=oldQ;p.soldQuantity=oldSold;sales-=revenue;costOfGoodsSold-=cost;salesLog.pop();return}update();workspace.innerHTML=`<h3>✓ تم تسجيل البيع بنجاح</h3><p>المنتج: ${esc(p.name)}</p><p>الكمية المباعة في هذه العملية: ${q.toLocaleString('ar-EG')}</p><p>إجمالي القطع المباعة من المنتج: ${p.soldQuantity.toLocaleString('ar-EG')}</p><p>قيمة البيع: ${money(revenue)}</p><p>الكمية المتبقية: ${p.quantity.toLocaleString('ar-EG')}</p><div class="storage-note">تم حفظ العملية والكمية التراكمية. حقل كمية البيع فارغ عند بدء العملية التالية.</div><button class="primary" style="margin-top:12px" data-action="show-sales">تسجيل بيع آخر</button><button class="secondary" style="margin-top:12px" data-action="show-products">عرض المنتجات والمخزون</button>`}
+function addSale(){recordSale();renderSalesHistory()}
+function recordSale(){const id=document.getElementById('saleProduct').value,f=document.getElementById('saleQty'),q=Number(f.value),p=products.find(x=>x.id===id);if(!p||f.value.trim()===''||!Number.isInteger(q)||q<1||q>MAX_QUANTITY){alert('اختر منتجاً وأدخل كمية صحيحة أكبر من صفر.');return}if(q>p.quantity){alert('الكمية المطلوبة أكبر من المتوفر. الكمية المتاحة: '+p.quantity);return}const revenue=p.salePrice*q,cost=p.purchasePrice*q,oldQ=p.quantity,oldSold=Number(p.soldQuantity||0);if(!Number.isFinite(revenue)||!Number.isFinite(cost)||revenue>MAX_MONEY||cost>MAX_MONEY||sales+revenue>MAX_MONEY||costOfGoodsSold+cost>MAX_MONEY||salesLog.length>=MAX_LOG_ENTRIES){alert('قيمة العملية تتجاوز الحد المسموح أو سجل المبيعات ممتلئ.');return}p.quantity-=q;p.soldQuantity=oldSold+q;sales+=revenue;costOfGoodsSold+=cost;const entry={id:Date.now().toString()+Math.random().toString(16).slice(2),date:new Date().toISOString(),productId:p.id,product:p.name,quantity:q,revenue,cost};salesLog.push(entry);if(!saveData()){p.quantity=oldQ;p.soldQuantity=oldSold;sales-=revenue;costOfGoodsSold-=cost;salesLog.pop();return}update();workspace.innerHTML=`<h3>✓ تم تسجيل البيع بنجاح</h3><p>المنتج: ${esc(p.name)}</p><p>الكمية المباعة في هذه العملية: ${q.toLocaleString('ar-EG')}</p><p>إجمالي القطع المباعة من المنتج: ${p.soldQuantity.toLocaleString('ar-EG')}</p><p>قيمة البيع: ${money(revenue)}</p><p>الكمية المتبقية: ${p.quantity.toLocaleString('ar-EG')}</p><div class="storage-note">تم حفظ العملية والكمية التراكمية. حقل كمية البيع فارغ عند بدء العملية التالية.</div><button class="primary" style="margin-top:12px" data-action="show-sales">تسجيل بيع آخر</button><button class="secondary" style="margin-top:12px" data-action="show-products">عرض المنتجات والمخزون</button>`}
 function showExpenses(){workspace.innerHTML='<h3>🧾 تسجيل مصروف</h3><input id="expenseAmount" type="number" min=".01" max="1000000000000" step=".01" placeholder="قيمة المصروف بالجنيه السوداني"><button class="primary" data-action="add-expense">حفظ المصروف</button><div class="storage-note">سيتم تحديث المصروفات وصافي الربح وحفظهما تلقائياً.</div>'}
 function addExpense(){const f=document.getElementById('expenseAmount'),a=Number(f.value);if(!Number.isFinite(a)||a<=0||a>MAX_MONEY||expenses+a>MAX_MONEY||expensesLog.length>=MAX_LOG_ENTRIES){alert('أدخل مبلغاً صحيحاً أكبر من صفر.');return}expenses+=a;expensesLog.push({id:Date.now().toString(),date:new Date().toISOString(),amount:a});if(!saveData()){expenses-=a;expensesLog.pop();return}update();workspace.innerHTML='<h3>تم تسجيل المصروف بنجاح ✓</h3><button class="secondary" data-action="show-expenses">تسجيل مصروف آخر</button>'}
 function showReports(){workspace.innerHTML=`<h3>📊 التقارير المالية</h3><div class="report-toolbar"><button class="secondary" data-action="report-today">اليوم</button><button class="secondary" data-action="report-week">هذا الأسبوع</button><button class="secondary" data-action="report-month">هذا الشهر</button><button class="primary" data-action="report-all">الإجمالي</button></div><div id="reportContent"></div><div class="storage-note">العمليات القديمة محفوظة ضمن الإجمالي، ولا يمكن توزيعها على أيام سابقة إذا لم يكن لها تاريخ مسجل.</div>`;renderReport('today')}
@@ -280,6 +317,10 @@ document.addEventListener('click',function(event){
   case 'show-expenses':showExpenses();break;
   case 'show-reports':showReports();break;
   case 'show-assistant':showAssistant();break;
+  case 'edit-product':editProduct(el.dataset.id);break;
+  case 'save-product':saveProductEdit(el.dataset.id);break;
+  case 'cancel-edit':renderProducts();break;
+  case 'cancel-sale':cancelSale(el.dataset.id);break;
   case 'export-data':exportData();break;
   case 'import-data':document.getElementById('importFile').click();break;
   case 'add-product':addProduct();break;
